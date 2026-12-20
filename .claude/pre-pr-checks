@@ -1,0 +1,43 @@
+#!/bin/sh
+# Local stand-in for CI (no .github/workflows exists in this repo yet).
+# Run before every `gh pr create`/`gh pr edit` by the shift-workflow pre-pr-checks hook.
+set -u
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+failed=0
+
+echo "==> dotnet build"
+if command -v dotnet >/dev/null 2>&1; then
+  dotnet build apps/api/CustomerService.slnx || failed=1
+else
+  echo "dotnet not found — skipping .NET build/test (CI still enforces this)" >&2
+fi
+
+if command -v dotnet >/dev/null 2>&1; then
+  echo "==> dotnet test (unit)"
+  dotnet test apps/api/tests/CustomerService.UnitTests || failed=1
+
+  echo "==> dotnet test (integration)"
+  if command -v docker >/dev/null 2>&1 || command -v podman >/dev/null 2>&1; then
+    dotnet test apps/api/tests/CustomerService.IntegrationTests || failed=1
+  else
+    echo "Docker/Podman not found — skipping integration tests (CI still enforces this)" >&2
+  fi
+fi
+
+if command -v npm >/dev/null 2>&1; then
+  echo "==> apps/web lint, typecheck, test"
+  (
+    cd apps/web || exit 1
+    npm run lint && npm run typecheck && npm test
+  ) || failed=1
+else
+  echo "npm not found — skipping web lint/typecheck/test (CI still enforces this)" >&2
+fi
+
+if [ "$failed" -ne 0 ]; then
+  echo "pre-pr-checks: one or more checks failed" >&2
+  exit 1
+fi
+
+echo "pre-pr-checks: all checks passed"

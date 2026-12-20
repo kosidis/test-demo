@@ -12,3 +12,5 @@ StrykerOutput/
 .DS_Store
 dev-certs/
 apps/android/app/src/debug/res/raw/dev_ca.pem
+.tokensave/
+.claude/worktrees/
