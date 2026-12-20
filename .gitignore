@@ -1,0 +1,14 @@
+bin/
+obj/
+TestResults/
+coverage-report/
+StrykerOutput/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+.env
+.DS_Store
+dev-certs/
+apps/android/app/src/debug/res/raw/dev_ca.pem

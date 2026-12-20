@@ -1,0 +1,34 @@
+# Production: autoscaled from 3 replicas, spread across zones and nodes,
+# protected by a PodDisruptionBudget.
+aspnetcoreEnvironment: Production
+
+database:
+  existingSecret: customer-service-db
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: 1000m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 2
+
+topologySpread:
+  enabled: true
+
+# Only the web app (apps/web) calls the API, over its ClusterIP Service, so the
+# API has no ingress in prod. The web chart's ingress takes the public host.
+# Staging and dev expose /api for the Android app; prod stays off until the
+# app ships to production.
+ingress:
+  enabled: false
